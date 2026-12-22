@@ -1,0 +1,2479 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MPI Ekonomi - Permintaan dan Penawaran | SMAN 29 Maluku Tengah</title>
+    <style>
+        /* ==========================================================================
+           CSS VARIABLES & RESET (Tema Biru Laut Maluku)
+           100% Offline - Tanpa font eksternal atau CDN
+           ========================================================================== */
+        :root {
+            --primary: #005b96;       /* Biru Laut Maluku Tua */
+            --primary-light: #0082c8; /* Biru Laut Maluku Cerah */
+            --primary-dark: #03396c;  /* Biru Samudra */
+            --secondary: #00b4d8;     /* Cyan Pantai */
+            --accent: #f59e0b;        /* Aksen Emas/Cengkih Hangat */
+            --accent-hover: #d97706;
+            --success: #10b981;       /* Hijau Pala/Hutan */
+            --danger: #ef4444;        /* Merah Karang */
+            --bg-body: #f0f7fc;       /* Latar Biru Sangat Muda */
+            --bg-card: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #cbd5e1;
+            --radius-sm: 8px;
+            --radius-md: 14px;
+            --radius-lg: 20px;
+            --shadow-sm: 0 2px 6px rgba(0, 91, 150, 0.08);
+            --shadow-md: 0 8px 24px rgba(0, 91, 150, 0.12);
+            --shadow-lg: 0 16px 36px rgba(3, 57, 108, 0.18);
+            --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            --sidebar-width: 270px;
+            --topbar-height: 64px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.6;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* ==========================================================================
+           LAYOUT UTAMA (Sidebar + Main Content)
+           ========================================================================== */
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Topbar untuk Mobile */
+        .mobile-topbar {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: var(--topbar-height);
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+            color: #fff;
+            padding: 0 16px;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 1000;
+            box-shadow: var(--shadow-md);
+        }
+
+        .mobile-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            font-size: 1rem;
+        }
+
+        .menu-toggle-btn {
+            background: rgba(255, 255, 255, 0.15);
+            border: none;
+            color: #fff;
+            padding: 8px 12px;
+            border-radius: var(--radius-sm);
+            font-size: 1.25rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Sidebar Navigation */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: linear-gradient(180deg, var(--primary-dark) 0%, var(--primary) 100%);
+            color: #ffffff;
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            display: flex;
+            flex-direction: column;
+            z-index: 1001;
+            box-shadow: var(--shadow-lg);
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar-header {
+            padding: 20px 18px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+            text-align: center;
+        }
+
+        .school-badge {
+            display: inline-block;
+            background: rgba(245, 158, 11, 0.2);
+            color: #fde68a;
+            border: 1px solid rgba(245, 158, 11, 0.5);
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .sidebar-header h1 {
+            font-size: 1.15rem;
+            font-weight: 800;
+            line-height: 1.3;
+            margin-bottom: 4px;
+        }
+
+        .sidebar-header p {
+            font-size: 0.78rem;
+            color: #bae6fd;
+        }
+
+        .progress-container {
+            padding: 12px 18px;
+            background: rgba(0, 0, 0, 0.15);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            color: #e0f2fe;
+            margin-bottom: 6px;
+        }
+
+        .progress-bar-bg {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--accent), #fbbf24);
+            border-radius: 999px;
+            transition: width 0.4s ease;
+        }
+
+        .nav-menu {
+            flex: 1;
+            overflow-y: auto;
+            padding: 12px 10px;
+            list-style: none;
+        }
+
+        .nav-item {
+            margin-bottom: 4px;
+        }
+
+        .nav-btn {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 14px;
+            background: transparent;
+            border: none;
+            color: #e0f2fe;
+            font-size: 0.88rem;
+            font-weight: 500;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            text-align: left;
+            transition: var(--transition);
+        }
+
+        .nav-btn:hover {
+            background: rgba(255, 255, 255, 0.12);
+            color: #fff;
+            transform: translateX(3px);
+        }
+
+        .nav-btn.active {
+            background: #ffffff;
+            color: var(--primary-dark);
+            font-weight: 700;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .nav-icon {
+            width: 22px;
+            height: 22px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .nav-check {
+            margin-left: auto;
+            font-size: 0.85rem;
+            color: var(--success);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .nav-btn.visited .nav-check {
+            opacity: 1;
+        }
+
+        .sidebar-footer {
+            padding: 12px 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.15);
+            font-size: 0.72rem;
+            color: #bae6fd;
+            text-align: center;
+        }
+
+        /* Overlay untuk Mobile Sidebar */
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            backdrop-filter: blur(2px);
+        }
+
+        /* Main Content Area */
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            padding: 28px 32px;
+            max-width: 1180px;
+            width: 100%;
+            min-height: 100vh;
+        }
+
+        .section-page {
+            display: none;
+            animation: fadeSlideIn 0.35s ease;
+        }
+
+        .section-page.active {
+            display: block;
+        }
+
+        @keyframes fadeSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ==========================================================================
+           KOMPONEN UI UMUM (Cards, Buttons, Badges, Tables)
+           ========================================================================== */
+        .page-header {
+            margin-bottom: 24px;
+            padding-bottom: 14px;
+            border-bottom: 2px solid #dbeafe;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .page-title {
+            font-size: 1.7rem;
+            font-weight: 800;
+            color: var(--primary-dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .page-subtitle {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-top: 4px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: var(--radius-md);
+            padding: 24px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid #e2e8f0;
+            margin-bottom: 20px;
+        }
+
+        .card-highlight {
+            border-left: 5px solid var(--primary);
+            background: linear-gradient(135deg, #ffffff, #f0f9ff);
+        }
+
+        .card-accent {
+            border-left: 5px solid var(--accent);
+            background: linear-gradient(135deg, #ffffff, #fffbeb);
+        }
+
+        .card-success {
+            border-left: 5px solid var(--success);
+            background: linear-gradient(135deg, #ffffff, #ecfdf5);
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+        }
+
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 11px 22px;
+            border-radius: var(--radius-sm);
+            font-size: 0.95rem;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+        }
+
+        .btn:active {
+            transform: scale(0.97);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-light), var(--primary));
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(0, 91, 150, 0.25);
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            box-shadow: 0 6px 16px rgba(0, 91, 150, 0.35);
+        }
+
+        .btn-accent {
+            background: linear-gradient(135deg, var(--accent), var(--accent-hover));
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+        }
+
+        .btn-accent:hover {
+            filter: brightness(1.06);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+
+        .btn-outline:hover {
+            background: #e0f2fe;
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: #fff;
+        }
+
+        .btn-sm {
+            padding: 7px 14px;
+            font-size: 0.85rem;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+
+        .badge-blue { background: #e0f2fe; color: var(--primary-dark); }
+        .badge-amber { background: #fef3c7; color: #92400e; }
+        .badge-green { background: #d1fae5; color: #065f46; }
+        .badge-red { background: #fee2e2; color: #991b1b; }
+
+        /* Hero / Halaman Pembuka */
+        .hero-banner {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 60%, var(--secondary) 100%);
+            color: #ffffff;
+            border-radius: var(--radius-lg);
+            padding: 40px 36px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 28px;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .hero-banner::after {
+            content: "";
+            position: absolute;
+            bottom: -40px;
+            right: -40px;
+            width: 240px;
+            height: 240px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .hero-title {
+            font-size: 2.2rem;
+            font-weight: 900;
+            line-height: 1.2;
+            margin: 12px 0;
+        }
+
+        .hero-desc {
+            font-size: 1.02rem;
+            color: #e0f2fe;
+            margin-bottom: 24px;
+        }
+
+        .hero-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+
+        .hero-meta-chip {
+            background: rgba(255, 255, 255, 0.16);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .hero-illustration {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Tabel Ekonomi */
+        .table-wrapper {
+            overflow-x: auto;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
+            margin: 14px 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.92rem;
+            background: #fff;
+        }
+
+        th, td {
+            padding: 11px 14px;
+            text-align: center;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            background: var(--primary);
+            color: #fff;
+            font-weight: 600;
+        }
+
+        tr:nth-child(even) td {
+            background: #f8fafc;
+        }
+
+        tr.highlight-row td {
+            background: #fef3c7 !important;
+            font-weight: 700;
+            color: #92400e;
+        }
+
+        /* Tabs Materi & Simulasi */
+        .tabs-nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 20px;
+            background: #e0f2fe;
+            padding: 6px;
+            border-radius: var(--radius-md);
+        }
+
+        .tab-btn {
+            flex: 1;
+            min-width: 140px;
+            padding: 10px 16px;
+            border: none;
+            background: transparent;
+            color: var(--primary-dark);
+            font-weight: 600;
+            font-size: 0.9rem;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .tab-btn.active {
+            background: #ffffff;
+            color: var(--primary);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeSlideIn 0.25s ease;
+        }
+
+        /* Canvas Grafik Interaktif */
+        .canvas-box {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: var(--radius-md);
+            padding: 14px;
+            position: relative;
+        }
+
+        canvas.eco-chart {
+            width: 100%;
+            height: 360px;
+            display: block;
+        }
+
+        /* Kontrol Slider */
+        .control-group {
+            margin-bottom: 16px;
+            background: #f8fafc;
+            padding: 14px;
+            border-radius: var(--radius-sm);
+            border: 1px solid #e2e8f0;
+        }
+
+        .control-label {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+            color: var(--primary-dark);
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 8px;
+            accent-color: var(--primary);
+            cursor: pointer;
+        }
+
+        select.form-control, textarea.form-control, input[type="text"].form-control {
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: var(--radius-sm);
+            border: 1.5px solid #cbd5e1;
+            font-size: 0.95rem;
+            font-family: inherit;
+            transition: border-color 0.2s;
+            background: #fff;
+        }
+
+        select.form-control:focus, textarea.form-control:focus, input[type="text"].form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(0, 91, 150, 0.12);
+        }
+
+        /* Kuis & Evaluasi */
+        .quiz-option {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            margin-bottom: 10px;
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: left;
+            width: 100%;
+            font-size: 0.95rem;
+            color: var(--text-main);
+        }
+
+        .quiz-option:hover:not(:disabled) {
+            border-color: var(--primary-light);
+            background: #f0f9ff;
+        }
+
+        .quiz-option.selected {
+            border-color: var(--primary);
+            background: #e0f2fe;
+            font-weight: 600;
+        }
+
+        .quiz-option.correct {
+            border-color: var(--success);
+            background: #d1fae5;
+            color: #065f46;
+            font-weight: 600;
+        }
+
+        .quiz-option.wrong {
+            border-color: var(--danger);
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .option-letter {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.85rem;
+            flex-shrink: 0;
+        }
+
+        .feedback-box {
+            margin-top: 12px;
+            padding: 12px 16px;
+            border-radius: var(--radius-sm);
+            font-size: 0.9rem;
+            display: none;
+        }
+
+        .feedback-box.show { display: block; }
+        .feedback-box.ok { background: #d1fae5; color: #065f46; border-left: 4px solid var(--success); }
+        .feedback-box.err { background: #fee2e2; color: #991b1b; border-left: 4px solid var(--danger); }
+
+        /* Mencocokkan Konsep */
+        .match-row {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 12px;
+            align-items: center;
+            padding: 12px;
+            background: #f8fafc;
+            border-radius: var(--radius-sm);
+            border: 1px solid #e2e8f0;
+            margin-bottom: 10px;
+        }
+
+        /* Daftar Tujuan Pembelajaran */
+        .tp-item {
+            display: flex;
+            gap: 16px;
+            align-items: flex-start;
+            background: #fff;
+            padding: 16px;
+            border-radius: var(--radius-md);
+            border: 1px solid #e2e8f0;
+            margin-bottom: 12px;
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+        }
+
+        .tp-item:hover {
+            transform: translateY(-2px);
+            border-color: var(--secondary);
+            box-shadow: var(--shadow-md);
+        }
+
+        .tp-num {
+            width: 38px;
+            height: 38px;
+            background: linear-gradient(135deg, var(--primary-light), var(--primary));
+            color: #fff;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+
+        /* Navigasi Bawah Halaman */
+        .page-footer-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 28px;
+            padding-top: 20px;
+            border-top: 1px solid #cbd5e1;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        /* Video Offline Frame */
+        .video-placeholder {
+            background: linear-gradient(135deg, #0f172a, #03396c);
+            color: #fff;
+            border-radius: var(--radius-md);
+            padding: 40px 24px;
+            text-align: center;
+            border: 2px dashed rgba(255, 255, 255, 0.3);
+        }
+
+        /* Evaluasi Result Box */
+        .score-circle {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-light), var(--primary-dark));
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            box-shadow: var(--shadow-lg);
+            border: 6px solid #e0f2fe;
+        }
+
+        .score-circle .score-val {
+            font-size: 2.8rem;
+            font-weight: 900;
+            line-height: 1;
+        }
+
+        .score-circle .score-lbl {
+            font-size: 0.85rem;
+            color: #bae6fd;
+            margin-top: 4px;
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: var(--primary-dark);
+            color: #fff;
+            padding: 12px 20px;
+            border-radius: var(--radius-sm);
+            box-shadow: var(--shadow-lg);
+            font-size: 0.9rem;
+            font-weight: 600;
+            z-index: 2000;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        /* ==========================================================================
+           RESPONSIVE DESIGN (Tablet & Mobile)
+           ========================================================================== */
+        @media (max-width: 992px) {
+            .hero-banner {
+                grid-template-columns: 1fr;
+                text-align: center;
+                padding: 32px 24px;
+            }
+            .hero-meta {
+                justify-content: center;
+            }
+            .grid-3, .grid-4 {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .mobile-topbar {
+                display: flex;
+            }
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            .sidebar-overlay.open {
+                display: block;
+            }
+            .main-content {
+                margin-left: 0;
+                padding: 84px 16px 32px;
+            }
+            .grid-2, .grid-3, .grid-4, .match-row {
+                grid-template-columns: 1fr;
+            }
+            .hero-title {
+                font-size: 1.7rem;
+            }
+            .page-title {
+                font-size: 1.4rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Topbar Mobile -->
+    <header class="mobile-topbar">
+        <div class="mobile-brand">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fde68a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/>
+            </svg>
+            <span>MPI Ekonomi Kelas X</span>
+        </div>
+        <button class="menu-toggle-btn" id="mobileMenuBtn" aria-label="Buka Menu">☰</button>
+    </header>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <div class="app-container">
+        <!-- Sidebar Navigasi Utama (10 Menu) -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <span class="school-badge">SMAN 29 Maluku Tengah</span>
+                <h1>Permintaan & Penawaran</h1>
+                <p>Ekonomi • Fase E / Kelas X</p>
+            </div>
+
+            <div class="progress-container">
+                <div class="progress-label">
+                    <span>Progres Belajar</span>
+                    <span id="progressPercent">10%</span>
+                </div>
+                <div class="progress-bar-bg">
+                    <div class="progress-bar-fill" id="progressBarFill"></div>
+                </div>
+            </div>
+
+            <ul class="nav-menu" id="navMenu">
+                <li class="nav-item">
+                    <button class="nav-btn active" data-target="page-pembuka">
+                        <span class="nav-icon">🏠</span>
+                        <span>1. Halaman Pembuka</span>
+                        <span class="nav-check">✓</span>
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-btn" data-target="page-petunjuk">
+                        <span class="nav-icon">📖</span>
+                        <span>2. Petunjuk Penggunaan</span>
+                        <span class="nav-check">✓</span>
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-btn" data-target="page-tujuan">
+                        <span class="nav-icon">🎯</span>
+                        <span>3. Tujuan Pembelajaran</span>
+                        <span class="nav-check">✓</span>
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-btn" data-target="page-materi">
+                        <span class="nav-icon">📚</span>
+                        <span>4. Materi Pembelajaran</span>
+                        <span class="nav-check">✓</span>
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-btn" data-target="page-simulasi">
+                        <span class="nav-icon">📊</span>
+                        <span>5. Simulasi Interaktif</span>
+                        <span class="nav-check">✓</span>
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-btn" data-target="page-video">
+                        <span class="nav-icon">🎬</span>
+                        <span>6. Video Pembelajaran</span>
+                        <span class="nav-check">✓</span>
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-btn" data-target="page-latihan">
+                        <span class="nav-icon">✍️</span>
+                        <span>7. Latihan Soal</span>
+                        <span class="nav-check">✓</span>
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-btn" data-target="page-evaluasi">
+                        <span class="nav-icon">🏆</span>
+                        <span>8. Evaluasi (20 Soal)</span>
+                        <span class="nav-check">✓</span>
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-btn" data-target="page-refleksi">
+                        <span class="nav-icon">💭</span>
+                        <span>9. Refleksi</span>
+                        <span class="nav-check">✓</span>
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-btn" data-target="page-profil">
+                        <span class="nav-icon">👩‍🏫</span>
+                        <span>10. Profil Pengembang</span>
+                        <span class="nav-check">✓</span>
+                    </button>
+                </li>
+            </ul>
+
+            <div class="sidebar-footer">
+                Oleh: <strong>Emy Lahamusina, SE</strong><br>
+                Mode Offline • Siap Digunakan
+            </div>
+        </aside>
+
+        <!-- Konten Utama -->
+        <main class="main-content">
+
+            <!-- =================================================================
+                 1. HALAMAN PEMBUKA
+                 ================================================================= -->
+            <section id="page-pembuka" class="section-page active">
+                <div class="hero-banner">
+                    <div>
+                        <span class="badge badge-amber">Media Pembelajaran Interaktif (MPI)</span>
+                        <h1 class="hero-title">Permintaan dan Penawaran</h1>
+                        <p class="hero-desc">
+                            Mari memahami bagaimana harga ikan segar, cengkih, pala, dan hasil kebun di pasar-pasar Maluku terbentuk melalui mekanisme permintaan dan penawaran!
+                        </p>
+                        <div class="hero-meta">
+                            <span class="hero-meta-chip">🏫 SMA Negeri 29 Maluku Tengah</span>
+                            <span class="hero-meta-chip">👩‍🏫 Emy Lahamusina, SE</span>
+                            <span class="hero-meta-chip">📘 Ekonomi Kelas X / Fase E</span>
+                        </div>
+                        <div style="display: flex; gap: 12px; flex-wrap: wrap; justify-content: flex-start;">
+                            <button class="btn btn-accent" onclick="navigateTo('page-tujuan')">
+                                Mulai Belajar ➔
+                            </button>
+                            <button class="btn btn-outline" style="color:#fff; border-color:#fff;" onclick="navigateTo('page-simulasi')">
+                                Coba Simulasi Grafik
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Ilustrasi SVG Kegiatan Ekonomi & Pasar Maluku -->
+                    <div class="hero-illustration">
+                        <svg viewBox="0 0 360 280" width="100%" style="max-width: 340px;" xmlns="http://www.w3.org/2000/svg">
+                            <rect x="10" y="10" width="340" height="260" rx="20" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.3)" stroke-width="2"/>
+                            <!-- Ombak Laut Maluku -->
+                            <path d="M10 215 Q60 195 110 215 T210 215 T310 215 T350 215 L350 250 Q350 270 330 270 L30 270 Q10 270 10 250 Z" fill="rgba(0, 180, 216, 0.35)"/>
+                            <path d="M10 232 Q70 216 130 232 T250 232 T350 232 L350 250 Q350 270 330 270 L30 270 Q10 270 10 250 Z" fill="rgba(3, 57, 108, 0.45)"/>
+                            <!-- Papan Grafik Keseimbangan -->
+                            <rect x="65" y="42" width="230" height="150" rx="12" fill="#ffffff" stroke="#e0f2fe" stroke-width="3"/>
+                            <!-- Sumbu -->
+                            <line x1="95" y1="62" x2="95" y2="168" stroke="#03396c" stroke-width="3" stroke-linecap="round"/>
+                            <line x1="95" y1="168" x2="275" y2="168" stroke="#03396c" stroke-width="3" stroke-linecap="round"/>
+                            <text x="80" y="70" fill="#03396c" font-size="11" font-weight="bold">P</text>
+                            <text x="270" y="182" fill="#03396c" font-size="11" font-weight="bold">Q</text>
+                            <!-- Kurva Permintaan (D) -->
+                            <line x1="115" y1="75" x2="255" y2="155" stroke="#ef4444" stroke-width="4" stroke-linecap="round"/>
+                            <text x="256" y="152" fill="#ef4444" font-size="12" font-weight="bold">D</text>
+                            <!-- Kurva Penawaran (S) -->
+                            <line x1="115" y1="155" x2="255" y2="75" stroke="#10b981" stroke-width="4" stroke-linecap="round"/>
+                            <text x="256" y="79" fill="#10b981" font-size="12" font-weight="bold">S</text>
+                            <!-- Titik Ekuilibrium -->
+                            <line x1="95" y1="115" x2="185" y2="115" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4"/>
+                            <line x1="185" y1="115" x2="185" y2="168" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4"/>
+                            <circle cx="185" cy="115" r="7" fill="#f59e0b" stroke="#fff" stroke-width="2"/>
+                            <text x="195" y="110" fill="#b45309" font-size="12" font-weight="bold">E (P*,Q*)</text>
+                            <!-- Ikon Komoditas -->
+                            <circle cx="55" cy="80" r="22" fill="#f59e0b" stroke="#fff" stroke-width="2"/>
+                            <text x="55" y="86" text-anchor="middle" font-size="20">🐟</text>
+                            <circle cx="305" cy="155" r="22" fill="#10b981" stroke="#fff" stroke-width="2"/>
+                            <text x="305" y="161" text-anchor="middle" font-size="20">🌿</text>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Ringkasan Identitas Media -->
+                <div class="grid-4">
+                    <div class="card card-highlight" style="margin-bottom:0;">
+                        <div style="font-size:1.6rem; margin-bottom:6px;">🏫</div>
+                        <div style="font-size:0.8rem; color:var(--text-muted);">Satuan Pendidikan</div>
+                        <div style="font-weight:700; color:var(--primary-dark);">SMA Negeri 29 Maluku Tengah</div>
+                    </div>
+                    <div class="card card-accent" style="margin-bottom:0;">
+                        <div style="font-size:1.6rem; margin-bottom:6px;">👩‍🏫</div>
+                        <div style="font-size:0.8rem; color:var(--text-muted);">Guru Mata Pelajaran</div>
+                        <div style="font-weight:700; color:var(--primary-dark);">Emy Lahamusina, SE</div>
+                    </div>
+                    <div class="card card-success" style="margin-bottom:0;">
+                        <div style="font-size:1.6rem; margin-bottom:6px;">📘</div>
+                        <div style="font-size:0.8rem; color:var(--text-muted);">Fase / Kelas</div>
+                        <div style="font-weight:700; color:var(--primary-dark);">Fase E / Kelas X SMA</div>
+                    </div>
+                    <div class="card" style="margin-bottom:0; border-left:5px solid var(--secondary);">
+                        <div style="font-size:1.6rem; margin-bottom:6px;">⚡</div>
+                        <div style="font-size:0.8rem; color:var(--text-muted);">Status Media</div>
+                        <div style="font-weight:700; color:var(--success);">100% Offline & Interaktif</div>
+                    </div>
+                </div>
+
+                <!-- Status Progres Siswa -->
+                <div class="card" style="margin-top:20px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+                        <div>
+                            <h3 class="card-title" style="margin-bottom:4px;">📌 Status Belajar Kamu di Perangkat Ini</h3>
+                            <p style="font-size:0.9rem; color:var(--text-muted);" id="welcomeStats">
+                                Kamu sudah mengunjungi 1 dari 10 menu. Nilai evaluasi terakhir: belum ada.
+                            </p>
+                        </div>
+                        <button class="btn btn-outline btn-sm" onclick="resetProgress()">Reset Progres</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =================================================================
+                 2. PETUNJUK PENGGUNAAN
+                 ================================================================= -->
+            <section id="page-petunjuk" class="section-page">
+                <div class="page-header">
+                    <div>
+                        <h2 class="page-title">📖 Petunjuk Penggunaan Media</h2>
+                        <p class="page-subtitle">Panduan langkah demi langkah agar kamu dapat belajar secara maksimal.</p>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="card card-highlight">
+                        <h3 class="card-title">🚀 Langkah Belajar yang Disarankan</h3>
+                        <ol style="padding-left: 20px; line-height: 2;">
+                            <li>Bacalah <strong>Tujuan Pembelajaran</strong> untuk mengetahui target yang harus kamu kuasai.</li>
+                            <li>Pelajari seluruh tab pada menu <strong>Materi Pembelajaran</strong> dengan saksama.</li>
+                            <li>Gunakan menu <strong>Simulasi Interaktif</strong> untuk menggeser harga dan melihat langsung perubahan kurva permintaan & penawaran.</li>
+                            <li>Buka <strong>Video Pembelajaran</strong> jika guru menyediakan video materi secara lokal/offline.</li>
+                            <li>Uji pemahaman awalmu di menu <strong>Latihan Soal</strong> (Pilihan Ganda, Benar/Salah, Mencocokkan).</li>
+                            <li>Kerjakan <strong>Evaluasi (20 Soal)</strong> untuk mengukur pencapaian belajarmu secara otomatis.</li>
+                            <li>Isi menu <strong>Refleksi</strong> sebagai bahan evaluasi bersama guru di kelas.</li>
+                        </ol>
+                    </div>
+
+                    <div class="card card-accent">
+                        <h3 class="card-title">🧭 Fungsi Navigasi & Fitur</h3>
+                        <ul style="list-style: none; display:flex; flex-direction:column; gap:10px;">
+                            <li><strong>Sidebar Kiri / Tombol Menu (☰):</strong> Berpindah antar 10 menu utama dengan mudah di laptop maupun HP.</li>
+                            <li><strong>Tanda Centang Hijau (✓):</strong> Menunjukkan menu yang sudah pernah kamu pelajari.</li>
+                            <li><strong>Bilah Progres Belajar:</strong> Menghitung persentase penyelesaian belajarmu secara otomatis.</li>
+                            <li><strong>Penyimpanan Lokal (Offline):</strong> Progres belajar, nilai evaluasi, dan catatan refleksimu tersimpan aman di browser perangkat ini tanpa butuh internet.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="page-footer-nav">
+                    <button class="btn btn-outline" onclick="navigateTo('page-pembuka')">← Pembuka</button>
+                    <button class="btn btn-primary" onclick="navigateTo('page-tujuan')">Lanjut ke Tujuan Pembelajaran ➔</button>
+                </div>
+            </section>
+
+            <!-- =================================================================
+                 3. TUJUAN PEMBELAJARAN
+                 ================================================================= -->
+            <section id="page-tujuan" class="section-page">
+                <div class="page-header">
+                    <div>
+                        <h2 class="page-title">🎯 Tujuan Pembelajaran</h2>
+                        <p class="page-subtitle">Ekonomi Fase E (Kelas X) • Materi Pokok: Permintaan dan Penawaran</p>
+                    </div>
+                </div>
+
+                <div class="card card-highlight" style="margin-bottom:20px;">
+                    <p style="font-size:1rem;">
+                        Setelah menggunakan Media Pembelajaran Interaktif (MPI) ini, peserta didik diharapkan mampu:
+                    </p>
+                </div>
+
+                <div class="tp-item">
+                    <div class="tp-num">1</div>
+                    <div>
+                        <h4 style="color:var(--primary-dark); margin-bottom:2px;">Pengertian Permintaan & Penawaran</h4>
+                        <p style="color:var(--text-muted); font-size:0.93rem;">Menjelaskan pengertian permintaan dan penawaran dengan benar.</p>
+                    </div>
+                </div>
+                <div class="tp-item">
+                    <div class="tp-num">2</div>
+                    <div>
+                        <h4 style="color:var(--primary-dark); margin-bottom:2px;">Faktor-Faktor yang Memengaruhi</h4>
+                        <p style="color:var(--text-muted); font-size:0.93rem;">Mengidentifikasi faktor-faktor yang memengaruhi permintaan dan penawaran.</p>
+                    </div>
+                </div>
+                <div class="tp-item">
+                    <div class="tp-num">3</div>
+                    <div>
+                        <h4 style="color:var(--primary-dark); margin-bottom:2px;">Hukum Permintaan & Penawaran</h4>
+                        <p style="color:var(--text-muted); font-size:0.93rem;">Menjelaskan hukum permintaan dan hukum penawaran beserta asumsi <em>ceteris paribus</em>.</p>
+                    </div>
+                </div>
+                <div class="tp-item">
+                    <div class="tp-num">4</div>
+                    <div>
+                        <h4 style="color:var(--primary-dark); margin-bottom:2px;">Hubungan Harga & Jumlah Barang</h4>
+                        <p style="color:var(--text-muted); font-size:0.93rem;">Menganalisis hubungan antara harga dan jumlah barang yang diminta maupun ditawarkan.</p>
+                    </div>
+                </div>
+                <div class="tp-item">
+                    <div class="tp-num">5</div>
+                    <div>
+                        <h4 style="color:var(--primary-dark); margin-bottom:2px;">Tabel & Kurva</h4>
+                        <p style="color:var(--text-muted); font-size:0.93rem;">Menyusun dan membaca tabel serta kurva permintaan dan penawaran.</p>
+                    </div>
+                </div>
+                <div class="tp-item">
+                    <div class="tp-num">6</div>
+                    <div>
+                        <h4 style="color:var(--primary-dark); margin-bottom:2px;">Keseimbangan Pasar (Ekuilibrium)</h4>
+                        <p style="color:var(--text-muted); font-size:0.93rem;">Menentukan harga dan jumlah keseimbangan pasar baik melalui tabel, kurva, maupun matematis.</p>
+                    </div>
+                </div>
+                <div class="tp-item">
+                    <div class="tp-num">7</div>
+                    <div>
+                        <h4 style="color:var(--primary-dark); margin-bottom:2px;">Penerapan Kehidupan Sehari-hari</h4>
+                        <p style="color:var(--text-muted); font-size:0.93rem;">Menganalisis contoh penerapan permintaan dan penawaran dalam kehidupan sehari-hari, khususnya di lingkungan masyarakat Maluku.</p>
+                    </div>
+                </div>
+
+                <div class="page-footer-nav">
+                    <button class="btn btn-outline" onclick="navigateTo('page-petunjuk')">← Petunjuk</button>
+                    <button class="btn btn-primary" onclick="navigateTo('page-materi')">Lanjut ke Materi Pembelajaran ➔</button>
+                </div>
+            </section>
+
+            <!-- =================================================================
+                 4. MATERI PEMBELAJARAN
+                 ================================================================= -->
+            <section id="page-materi" class="section-page">
+                <div class="page-header">
+                    <div>
+                        <h2 class="page-title">📚 Materi Pembelajaran</h2>
+                        <p class="page-subtitle">Pilih tab di bawah untuk mempelajari konsep Permintaan, Penawaran, Keseimbangan Pasar, dan Contoh di Maluku.</p>
+                    </div>
+                </div>
+
+                <div class="tabs-nav">
+                    <button class="tab-btn active" data-tab="mat-permintaan">1. Permintaan (Demand)</button>
+                    <button class="tab-btn" data-tab="mat-penawaran">2. Penawaran (Supply)</button>
+                    <button class="tab-btn" data-tab="mat-keseimbangan">3. Keseimbangan Pasar</button>
+                    <button class="tab-btn" data-tab="mat-maluku">4. Contoh di Maluku</button>
+                </div>
+
+                <!-- Tab 1: Permintaan -->
+                <div id="mat-permintaan" class="tab-content active">
+                    <div class="card card-highlight">
+                        <h3 class="card-title">Pengertian Permintaan (Demand)</h3>
+                        <p>
+                            <strong>Permintaan</strong> adalah sejumlah barang atau jasa yang ingin dan mampu dibeli oleh konsumen pada berbagai tingkat harga dan dalam periode waktu tertentu.
+                            Keinginan yang disertai kemampuan membayar disebut <em>permintaan efektif</em>.
+                        </p>
+                    </div>
+
+                    <div class="card card-accent">
+                        <h3 class="card-title">Hukum Permintaan</h3>
+                        <p style="font-size:1.05rem; font-weight:600; color:#92400e;">
+                            “Apabila harga suatu barang naik, maka jumlah barang yang diminta akan turun; sebaliknya, apabila harga suatu barang turun, maka jumlah barang yang diminta akan naik, dengan asumsi faktor lain dianggap tetap (<em>ceteris paribus</em>).”
+                        </p>
+                        <p style="margin-top:8px; font-size:0.92rem; color:var(--text-muted);">
+                            Artinya, hubungan antara harga (<strong>P</strong>) dan jumlah yang diminta (<strong>Qd</strong>) bersifat <strong>berbanding terbalik (negatif)</strong>.
+                        </p>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="card">
+                            <h3 class="card-title">Faktor-Faktor yang Memengaruhi Permintaan</h3>
+                            <ul style="padding-left:20px; line-height:1.9;">
+                                <li><strong>Harga barang itu sendiri:</strong> Menentukan pergerakan di sepanjang kurva.</li>
+                                <li><strong>Pendapatan masyarakat:</strong> Jika pendapatan naik, permintaan barang normal meningkat.</li>
+                                <li><strong>Harga barang lain:</strong> Barang substitusi (pengganti, misal ikan cakalang dengan ayam) dan komplementer (pelengkap, misal teh dengan gula).</li>
+                                <li><strong>Selera konsumen:</strong> Tren atau kebiasaan masyarakat setempat.</li>
+                                <li><strong>Jumlah penduduk:</strong> Semakin banyak penduduk, semakin tinggi permintaan.</li>
+                                <li><strong>Prediksi harga masa depan:</strong> Jika harga diperkirakan naik menjelang hari raya, permintaan saat ini naik.</li>
+                            </ul>
+                        </div>
+
+                        <div class="card">
+                            <h3 class="card-title">Contoh Tabel Permintaan Ikan Segar</h3>
+                            <div class="table-wrapper">
+                                <table>
+                                    <thead>
+                                        <tr><th>Titik</th><th>Harga / Kg (P)</th><th>Jumlah Diminta (Qd)</th></tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr><td>A</td><td>Rp 50.000</td><td>20 Kg</td></tr>
+                                        <tr><td>B</td><td>Rp 40.000</td><td>30 Kg</td></tr>
+                                        <tr><td>C</td><td>Rp 30.000</td><td>40 Kg</td></tr>
+                                        <tr><td>D</td><td>Rp 20.000</td><td>50 Kg</td></tr>
+                                        <tr><td>E</td><td>Rp 10.000</td><td>60 Kg</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <p style="font-size:0.86rem; color:var(--text-muted);">
+                                Kurva permintaan miring dari <strong>kiri atas ke kanan bawah</strong> (kemiringan negatif).
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab 2: Penawaran -->
+                <div id="mat-penawaran" class="tab-content">
+                    <div class="card card-success">
+                        <h3 class="card-title">Pengertian Penawaran (Supply)</h3>
+                        <p>
+                            <strong>Penawaran</strong> adalah sejumlah barang atau jasa yang tersedia dan siap dijual (ditawarkan) oleh produsen/penjual pada berbagai tingkat harga dan dalam periode waktu tertentu.
+                        </p>
+                    </div>
+
+                    <div class="card card-accent">
+                        <h3 class="card-title">Hukum Penawaran</h3>
+                        <p style="font-size:1.05rem; font-weight:600; color:#92400e;">
+                            “Apabila harga suatu barang naik, maka jumlah barang yang ditawarkan akan naik; sebaliknya, apabila harga suatu barang turun, maka jumlah barang yang ditawarkan akan turun, dengan asumsi faktor lain dianggap tetap (<em>ceteris paribus</em>).”
+                        </p>
+                        <p style="margin-top:8px; font-size:0.92rem; color:var(--text-muted);">
+                            Artinya, hubungan antara harga (<strong>P</strong>) dan jumlah yang ditawarkan (<strong>Qs</strong>) bersifat <strong>sebanding / searah (positif)</strong>.
+                        </p>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="card">
+                            <h3 class="card-title">Faktor-Faktor yang Memengaruhi Penawaran</h3>
+                            <ul style="padding-left:20px; line-height:1.9;">
+                                <li><strong>Harga barang itu sendiri:</strong> Harga tinggi mendorong produsen menjual lebih banyak.</li>
+                                <li><strong>Biaya produksi:</strong> Jika harga BBM melaut atau pupuk naik, penawaran bisa menurun.</li>
+                                <li><strong>Teknologi:</strong> Peralatan tangkap modern atau alat pengering cengkih meningkatkan penawaran.</li>
+                                <li><strong>Pajak dan subsidi:</strong> Pajak mengurangi penawaran, subsidi menambah penawaran.</li>
+                                <li><strong>Cuaca dan alam:</strong> Di Maluku, musim gelombang tinggi mengurangi hasil tangkapan ikan segar.</li>
+                                <li><strong>Jumlah penjual/produsen:</strong> Semakin banyak penjual, semakin besar penawaran.</li>
+                            </ul>
+                        </div>
+
+                        <div class="card">
+                            <h3 class="card-title">Contoh Tabel Penawaran Ikan Segar</h3>
+                            <div class="table-wrapper">
+                                <table>
+                                    <thead>
+                                        <tr><th>Titik</th><th>Harga / Kg (P)</th><th>Jumlah Ditawarkan (Qs)</th></tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr><td>A</td><td>Rp 50.000</td><td>60 Kg</td></tr>
+                                        <tr><td>B</td><td>Rp 40.000</td><td>50 Kg</td></tr>
+                                        <tr><td>C</td><td>Rp 30.000</td><td>40 Kg</td></tr>
+                                        <tr><td>D</td><td>Rp 20.000</td><td>30 Kg</td></tr>
+                                        <tr><td>E</td><td>Rp 10.000</td><td>20 Kg</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <p style="font-size:0.86rem; color:var(--text-muted);">
+                                Kurva penawaran miring dari <strong>kiri bawah ke kanan atas</strong> (kemiringan positif).
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab 3: Keseimbangan Pasar -->
+                <div id="mat-keseimbangan" class="tab-content">
+                    <div class="card card-highlight">
+                        <h3 class="card-title">Harga dan Jumlah Keseimbangan Pasar (Ekuilibrium)</h3>
+                        <p>
+                            <strong>Keseimbangan pasar</strong> terjadi pada saat jumlah barang yang diminta oleh pembeli sama dengan jumlah barang yang ditawarkan oleh penjual (<strong>Qd = Qs</strong>), dan harga yang ingin dibayar konsumen sama dengan harga yang diinginkan produsen (<strong>Pd = Ps</strong>).
+                        </p>
+                    </div>
+
+                    <div class="card">
+                        <h3 class="card-title">Tabel Terbentuknya Keseimbangan Pasar Ikan Segar</h3>
+                        <div class="table-wrapper">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Harga / Kg (P)</th>
+                                        <th>Permintaan (Qd)</th>
+                                        <th>Penawaran (Qs)</th>
+                                        <th>Kondisi Pasar</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td>Rp 50.000</td><td>20 Kg</td><td>60 Kg</td><td><span class="badge badge-blue">Kelebihan Penawaran (Surplus 40 Kg)</span></td></tr>
+                                    <tr><td>Rp 40.000</td><td>30 Kg</td><td>50 Kg</td><td><span class="badge badge-blue">Kelebihan Penawaran (Surplus 20 Kg)</span></td></tr>
+                                    <tr class="highlight-row"><td>Rp 30.000</td><td>40 Kg</td><td>40 Kg</td><td><span class="badge badge-amber">★ KESEIMBANGAN (Ekuilibrium)</span></td></tr>
+                                    <tr><td>Rp 20.000</td><td>50 Kg</td><td>30 Kg</td><td><span class="badge badge-red">Kelebihan Permintaan (Shortage 20 Kg)</span></td></tr>
+                                    <tr><td>Rp 10.000</td><td>60 Kg</td><td>20 Kg</td><td><span class="badge badge-red">Kelebihan Permintaan (Shortage 40 Kg)</span></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab 4: Contoh Lokal Maluku -->
+                <div id="mat-maluku" class="tab-content">
+                    <div class="grid-2">
+                        <div class="card card-highlight">
+                            <div style="font-size:2rem; margin-bottom:6px;">🐟</div>
+                            <h3 class="card-title">Ikan Segar di Pasar Masohi</h3>
+                            <p>Saat musim angin timur dan gelombang tinggi di laut Maluku, nelayan sulit melaut sehingga <strong>penawaran ikan segar menurun</strong> (kurva S bergeser ke kiri). Akibatnya, harga ikan di pasar cenderung naik.</p>
+                        </div>
+                        <div class="card card-accent">
+                            <div style="font-size:2rem; margin-bottom:6px;">🌿</div>
+                            <h3 class="card-title">Komoditas Cengkih & Pala</h3>
+                            <p>Saat panen raya cengkih dan pala di Maluku Tengah, stok barang melimpah sehingga <strong>penawaran meningkat</strong> (kurva S bergeser ke kanan). Jika permintaan tetap, harga jual di tingkat petani dapat turun.</p>
+                        </div>
+                        <div class="card card-success">
+                            <div style="font-size:2rem; margin-bottom:6px;">🌴</div>
+                            <h3 class="card-title">Sagu & Hasil Kebun (Ubi/Pisang)</h3>
+                            <p>Ketika harga beras di pasaran naik, sebagian keluarga beralih mengonsumsi sagu, ubi, atau pisang sebagai <strong>barang substitusi</strong>. Hal ini menyebabkan permintaan hasil kebun meningkat.</p>
+                        </div>
+                        <div class="card" style="border-left:5px solid var(--secondary);">
+                            <div style="font-size:2rem; margin-bottom:6px;">🎉</div>
+                            <h3 class="card-title">Menjelang Hari Raya</h3>
+                            <p>Menjelang Idul Fitri atau Natal, kebutuhan masyarakat untuk konsumsi meningkat tajam sehingga <strong>permintaan barang pokok naik</strong> (kurva D bergeser ke kanan) dan mendorong kenaikan harga.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="page-footer-nav">
+                    <button class="btn btn-outline" onclick="navigateTo('page-tujuan')">← Tujuan Pembelajaran</button>
+                    <button class="btn btn-primary" onclick="navigateTo('page-simulasi')">Coba Simulasi Interaktif ➔</button>
+                </div>
+            </section>
+
+            <!-- =================================================================
+                 5. SIMULASI INTERAKTIF (Grafik Canvas 100% Offline)
+                 ================================================================= -->
+            <section id="page-simulasi" class="section-page">
+                <div class="page-header">
+                    <div>
+                        <h2 class="page-title">📊 Simulasi Interaktif Kurva Pasar</h2>
+                        <p class="page-subtitle">Ubah harga atau geser kurva pada komoditas lokal Maluku untuk melihat perubahan titik keseimbangan secara langsung.</p>
+                    </div>
+                </div>
+
+                <div class="grid-2" style="grid-template-columns: 1.35fr 0.65fr;">
+                    <!-- Area Grafik Canvas -->
+                    <div class="card" style="margin-bottom:0;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                            <h3 class="card-title" style="margin-bottom:0;" id="simChartTitle">Grafik Pasar Ikan Segar (Maluku)</h3>
+                            <span class="badge badge-amber" id="simEqBadge">Ekuilibrium: P* = Rp30.000 | Q* = 40 Kg</span>
+                        </div>
+                        <div class="canvas-box">
+                            <canvas id="marketCanvas" class="eco-chart"></canvas>
+                        </div>
+                        <div style="display:flex; gap:16px; flex-wrap:wrap; justify-content:center; margin-top:12px; font-size:0.85rem;">
+                            <span style="color:#ef4444; font-weight:700;">— Kurva Permintaan (D)</span>
+                            <span style="color:#10b981; font-weight:700;">— Kurva Penawaran (S)</span>
+                            <span style="color:#d97706; font-weight:700;">● Titik Keseimbangan (E)</span>
+                        </div>
+                    </div>
+
+                    <!-- Kontrol Simulasi -->
+                    <div class="card" style="margin-bottom:0;">
+                        <h3 class="card-title">🎛️ Panel Kontrol</h3>
+
+                        <div class="control-group">
+                            <label class="control-label" for="simCommodity">Pilih Komoditas Lokal Maluku:</label>
+                            <select id="simCommodity" class="form-control">
+                                <option value="ikan">🐟 Ikan Segar (Rp ribuan/Kg)</option>
+                                <option value="cengkih">🌿 Cengkih Kering (Rp ribuan/Kg)</option>
+                                <option value="pala">🌰 Biji Pala (Rp ribuan/Kg)</option>
+                                <option value="sagu">🌴 Hasil Kebun / Sagu (Rp ribuan/Ikat)</option>
+                            </select>
+                        </div>
+
+                        <div class="control-group">
+                            <div class="control-label">
+                                <span>Pergeseran Permintaan (D)</span>
+                                <span id="valShiftD" style="color:#ef4444;">Normal (0)</span>
+                            </div>
+                            <input type="range" id="sliderShiftD" min="-20" max="20" step="5" value="0">
+                            <small style="color:var(--text-muted); font-size:0.78rem;">Geser kanan = permintaan naik (mis. hari raya / pendapatan naik)</small>
+                        </div>
+
+                        <div class="control-group">
+                            <div class="control-label">
+                                <span>Pergeseran Penawaran (S)</span>
+                                <span id="valShiftS" style="color:#10b981;">Normal (0)</span>
+                            </div>
+                            <input type="range" id="sliderShiftS" min="-20" max="20" step="5" value="0">
+                            <small style="color:var(--text-muted); font-size:0.78rem;">Geser kiri = pasokan turun (mis. cuaca buruk / gagal panen)</small>
+                        </div>
+
+                        <div class="control-group">
+                            <div class="control-label">
+                                <span>Uji Harga Pasar (P)</span>
+                                <span id="valTestP" style="color:var(--primary);">Rp 30.000</span>
+                            </div>
+                            <input type="range" id="sliderTestP" min="10" max="50" step="5" value="30">
+                        </div>
+
+                        <div id="simAnalysisBox" style="background:#f0f9ff; border:1px solid #bae6fd; border-radius:var(--radius-sm); padding:12px; font-size:0.88rem; margin-bottom:12px;">
+                            <strong>Analisis Kondisi:</strong> Pasar berada pada titik keseimbangan.
+                        </div>
+
+                        <button class="btn btn-outline btn-sm" style="width:100%;" id="btnResetSim">🔄 Reset Simulasi</button>
+                    </div>
+                </div>
+
+                <div class="page-footer-nav">
+                    <button class="btn btn-outline" onclick="navigateTo('page-materi')">← Materi Pembelajaran</button>
+                    <button class="btn btn-primary" onclick="navigateTo('page-video')">Lanjut ke Video Pembelajaran ➔</button>
+                </div>
+            </section>
+
+            <!-- =================================================================
+                 6. VIDEO PEMBELAJARAN (Ramah Offline)
+                 ================================================================= -->
+            <section id="page-video" class="section-page">
+                <div class="page-header">
+                    <div>
+                        <h2 class="page-title">🎬 Video Pembelajaran</h2>
+                        <p class="page-subtitle">Media ini mendukung pemutaran video lokal secara offline tanpa koneksi internet.</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-title">Video Penjelasan: Permintaan, Penawaran & Keseimbangan Pasar</h3>
+                    <div class="video-placeholder" id="videoBox">
+                        <div style="font-size:3.5rem; margin-bottom:12px;">🎥</div>
+                        <h3 style="margin-bottom:8px;">Area Pemutar Video Offline</h3>
+                        <p style="color:#cbd5e1; max-width:560px; margin:0 auto 20px; font-size:0.93rem;">
+                            Agar media tetap berjalan 100% tanpa internet, Anda dapat memilih file video pembelajaran (<strong>.mp4 / .webm</strong>) dari komputer/HP Anda untuk diputar langsung di sini.
+                        </p>
+                        <input type="file" id="localVideoInput" accept="video/*" style="display:none;">
+                        <button class="btn btn-accent" onclick="document.getElementById('localVideoInput').click()">
+                            📂 Pilih Video dari Perangkat
+                        </button>
+                    </div>
+                    <video id="localVideoPlayer" controls style="display:none; width:100%; border-radius:var(--radius-md); max-height:460px; background:#000;"></video>
+                </div>
+
+                <div class="card card-highlight">
+                    <h3 class="card-title">📝 Rangkuman Visual (Tetap Dapat Dipelajari Tanpa Video)</h3>
+                    <div class="grid-3">
+                        <div style="background:#fff; padding:14px; border-radius:var(--radius-sm); border:1px solid #e2e8f0;">
+                            <strong style="color:#ef4444;">1. Hukum Permintaan</strong>
+                            <p style="font-size:0.88rem; margin-top:4px;">Harga ↑ maka Qd ↓ | Harga ↓ maka Qd ↑ (Berbanding terbalik).</p>
+                        </div>
+                        <div style="background:#fff; padding:14px; border-radius:var(--radius-sm); border:1px solid #e2e8f0;">
+                            <strong style="color:#10b981;">2. Hukum Penawaran</strong>
+                            <p style="font-size:0.88rem; margin-top:4px;">Harga ↑ maka Qs ↑ | Harga ↓ maka Qs ↓ (Searah / sebanding).</p>
+                        </div>
+                        <div style="background:#fff; padding:14px; border-radius:var(--radius-sm); border:1px solid #e2e8f0;">
+                            <strong style="color:#d97706;">3. Keseimbangan (E)</strong>
+                            <p style="font-size:0.88rem; margin-top:4px;">Titik perpotongan kurva D dan S dimana Qd = Qs.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="page-footer-nav">
+                    <button class="btn btn-outline" onclick="navigateTo('page-simulasi')">← Simulasi Interaktif</button>
+                    <button class="btn btn-primary" onclick="navigateTo('page-latihan')">Lanjut ke Latihan Soal ➔</button>
+                </div>
+            </section>
+
+            <!-- =================================================================
+                 7. LATIHAN SOAL (PG, Benar/Salah, Mencocokkan)
+                 ================================================================= -->
+            <section id="page-latihan" class="section-page">
+                <div class="page-header">
+                    <div>
+                        <h2 class="page-title">✍️ Latihan Soal Interaktif</h2>
+                        <p class="page-subtitle">Uji pemahamanmu dengan umpan balik langsung di setiap soal.</p>
+                    </div>
+                </div>
+
+                <!-- 1. Latihan Pilihan Ganda -->
+                <div class="card">
+                    <span class="badge badge-blue" style="margin-bottom:8px;">Bagian A • Pilihan Ganda</span>
+                    <h3 class="card-title">1. Saat musim gelombang tinggi di perairan Maluku Tengah, jumlah ikan segar yang dijual di pasar berkurang. Dampak langsung terhadap kurva penawaran ikan segar adalah...</h3>
+                    <div id="latPgOptions">
+                        <button class="quiz-option" onclick="checkLatihanPG(this, false)"><span class="option-letter">A</span> Kurva penawaran bergeser ke kanan</button>
+                        <button class="quiz-option" onclick="checkLatihanPG(this, true)"><span class="option-letter">B</span> Kurva penawaran bergeser ke kiri</button>
+                        <button class="quiz-option" onclick="checkLatihanPG(this, false)"><span class="option-letter">C</span> Kurva permintaan bergeser ke kiri</button>
+                        <button class="quiz-option" onclick="checkLatihanPG(this, false)"><span class="option-letter">D</span> Harga ikan segar pasti turun</button>
+                    </div>
+                    <div id="latPgFeedback" class="feedback-box"></div>
+                </div>
+
+                <!-- 2. Latihan Benar / Salah -->
+                <div class="card">
+                    <span class="badge badge-amber" style="margin-bottom:8px;">Bagian B • Benar atau Salah</span>
+                    <div style="margin-bottom:14px;">
+                        <p style="font-weight:600; margin-bottom:8px;">2. Menurut hukum permintaan, apabila harga cengkih naik maka jumlah cengkih yang diminta pembeli cenderung meningkat.</p>
+                        <div style="display:flex; gap:10px;">
+                            <button class="btn btn-outline btn-sm" onclick="checkTF(1, true)">Benar</button>
+                            <button class="btn btn-outline btn-sm" onclick="checkTF(1, false)">Salah</button>
+                        </div>
+                        <div id="tfFeedback1" class="feedback-box"></div>
+                    </div>
+                    <div>
+                        <p style="font-weight:600; margin-bottom:8px;">3. Keseimbangan pasar terjadi ketika jumlah barang yang diminta sama dengan jumlah barang yang ditawarkan (Qd = Qs).</p>
+                        <div style="display:flex; gap:10px;">
+                            <button class="btn btn-outline btn-sm" onclick="checkTF(2, true)">Benar</button>
+                            <button class="btn btn-outline btn-sm" onclick="checkTF(2, false)">Salah</button>
+                        </div>
+                        <div id="tfFeedback2" class="feedback-box"></div>
+                    </div>
+                </div>
+
+                <!-- 3. Latihan Mencocokkan Konsep -->
+                <div class="card">
+                    <span class="badge badge-green" style="margin-bottom:8px;">Bagian C • Mencocokkan Konsep</span>
+                    <p style="margin-bottom:14px; font-size:0.93rem;">Pasangkan konsep di sebelah kiri dengan pengertian yang tepat di sebelah kanan:</p>
+
+                    <div class="match-row">
+                        <strong>1. Ceteris Paribus</strong>
+                        <select id="match1" class="form-control">
+                            <option value="">-- Pilih Jawaban --</option>
+                            <option value="a">Faktor-faktor lain dianggap tetap</option>
+                            <option value="b">Kelebihan penawaran di atas harga keseimbangan</option>
+                            <option value="c">Barang pengganti seperti sagu untuk beras</option>
+                        </select>
+                    </div>
+                    <div class="match-row">
+                        <strong>2. Surplus (Excess Supply)</strong>
+                        <select id="match2" class="form-control">
+                            <option value="">-- Pilih Jawaban --</option>
+                            <option value="a">Faktor-faktor lain dianggap tetap</option>
+                            <option value="b">Kelebihan penawaran di atas harga keseimbangan</option>
+                            <option value="c">Barang pengganti seperti sagu untuk beras</option>
+                        </select>
+                    </div>
+                    <div class="match-row">
+                        <strong>3. Barang Substitusi</strong>
+                        <select id="match3" class="form-control">
+                            <option value="">-- Pilih Jawaban --</option>
+                            <option value="a">Faktor-faktor lain dianggap tetap</option>
+                            <option value="b">Kelebihan penawaran di atas harga keseimbangan</option>
+                            <option value="c">Barang pengganti seperti sagu untuk beras</option>
+                        </select>
+                    </div>
+
+                    <button class="btn btn-primary btn-sm" style="margin-top:8px;" onclick="checkMatching()">Periksa Jawaban Mencocokkan</button>
+                    <div id="matchFeedback" class="feedback-box"></div>
+                </div>
+
+                <div class="page-footer-nav">
+                    <button class="btn btn-outline" onclick="navigateTo('page-video')">← Video Pembelajaran</button>
+                    <button class="btn btn-primary" onclick="navigateTo('page-evaluasi')">Lanjut ke Evaluasi (20 Soal) ➔</button>
+                </div>
+            </section>
+
+            <!-- =================================================================
+                 8. EVALUASI (20 SOAL PILIHAN GANDA + PEMBAHASAN)
+                 ================================================================= -->
+            <section id="page-evaluasi" class="section-page">
+                <div class="page-header">
+                    <div>
+                        <h2 class="page-title">🏆 Evaluasi Akhir Pembelajaran</h2>
+                        <p class="page-subtitle">20 Soal Pilihan Ganda • Nilai dan pembahasan muncul otomatis setelah selesai.</p>
+                    </div>
+                </div>
+
+                <!-- Form Nama Sebelum Mulai -->
+                <div class="card card-highlight" id="evalIntroCard">
+                    <h3 class="card-title">Identitas Peserta Didik</h3>
+                    <div class="grid-2" style="align-items:end;">
+                        <div>
+                            <label style="font-weight:600; font-size:0.9rem; display:block; margin-bottom:6px;">Nama Lengkap:</label>
+                            <input type="text" id="studentNameInput" class="form-control" placeholder="Masukkan nama lengkap kamu...">
+                        </div>
+                        <div>
+                            <button class="btn btn-accent" style="width:100%;" onclick="startEvaluation()">Mulai Mengerjakan Evaluasi ➔</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Daftar Soal Evaluasi -->
+                <div id="evalQuizContainer" style="display:none;">
+                    <div id="evalQuestionsList"></div>
+                    <div class="card" style="text-align:center;">
+                        <p style="margin-bottom:14px; font-size:0.95rem;">Pastikan semua soal (1–20) sudah terisi sebelum mengirim jawaban.</p>
+                        <button class="btn btn-success" onclick="submitEvaluation()">✅ Selesai & Lihat Nilai Akhir</button>
+                    </div>
+                </div>
+
+                <!-- Hasil Evaluasi & Pembahasan -->
+                <div id="evalResultContainer" style="display:none;">
+                    <div class="card" style="text-align:center;">
+                        <h3 class="card-title" style="justify-content:center;" id="evalStudentGreeting">Hasil Evaluasi</h3>
+                        <div class="score-circle">
+                            <span class="score-val" id="evalScoreVal">0</span>
+                            <span class="score-lbl">NILAI AKHIR</span>
+                        </div>
+                        <div class="grid-3" style="max-width:520px; margin:0 auto 20px;">
+                            <div style="background:#d1fae5; padding:10px; border-radius:var(--radius-sm); color:#065f46;">
+                                <div style="font-size:1.3rem; font-weight:800;" id="evalCorrectCount">0</div>
+                                <div style="font-size:0.8rem;">Benar</div>
+                            </div>
+                            <div style="background:#fee2e2; padding:10px; border-radius:var(--radius-sm); color:#991b1b;">
+                                <div style="font-size:1.3rem; font-weight:800;" id="evalWrongCount">0</div>
+                                <div style="font-size:0.8rem;">Salah</div>
+                            </div>
+                            <div style="background:#e0f2fe; padding:10px; border-radius:var(--radius-sm); color:var(--primary-dark);">
+                                <div style="font-size:1.3rem; font-weight:800;">20</div>
+                                <div style="font-size:0.8rem;">Total Soal</div>
+                            </div>
+                        </div>
+                        <p id="evalPredicate" style="font-weight:700; font-size:1.05rem; margin-bottom:16px;"></p>
+                        <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+                            <button class="btn btn-accent" onclick="downloadCertificate()">📜 Unduh Sertifikat (PNG)</button>
+                            <button class="btn btn-primary" onclick="retakeEvaluation()">🔄 Kerjakan Ulang Evaluasi</button>
+                        </div>
+                    </div>
+
+                    <!-- Pratinjau Sertifikat Digital Siswa -->
+                    <div class="card card-accent" style="text-align:center;">
+                        <h3 class="card-title" style="justify-content:center;">🎓 Sertifikat Digital Peserta Didik</h3>
+                        <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:14px;">
+                            Sertifikat ini dibuat otomatis atas nama kamu. Klik tombol <strong>Unduh Sertifikat (PNG)</strong> untuk menyimpannya di perangkat.
+                        </p>
+                        <div style="overflow-x:auto; padding:6px;">
+                            <canvas id="certificateCanvas" width="900" height="636" style="max-width:100%; height:auto; border-radius:var(--radius-sm); box-shadow:var(--shadow-md); border:1px solid #cbd5e1;"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3 class="card-title">📋 Pembahasan Lengkap Soal Evaluasi</h3>
+                        <div id="evalReviewList"></div>
+                    </div>
+                </div>
+
+                <div class="page-footer-nav">
+                    <button class="btn btn-outline" onclick="navigateTo('page-latihan')">← Latihan Soal</button>
+                    <button class="btn btn-primary" onclick="navigateTo('page-refleksi')">Lanjut ke Refleksi ➔</button>
+                </div>
+            </section>
+
+            <!-- =================================================================
+                 9. REFLEKSI
+                 ================================================================= -->
+            <section id="page-refleksi" class="section-page">
+                <div class="page-header">
+                    <div>
+                        <h2 class="page-title">💭 Refleksi Pembelajaran</h2>
+                        <p class="page-subtitle">Ceritakan pengalaman belajarmu hari ini. Catatan ini tersimpan otomatis di browser perangkatmu.</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="control-group">
+                        <label class="control-label" for="refPaham">1. Apa materi yang sudah kamu pahami dengan baik?</label>
+                        <textarea id="refPaham" class="form-control" rows="3" placeholder="Tuliskan konsep atau bagian yang paling kamu kuasai..."></textarea>
+                    </div>
+                    <div class="control-group">
+                        <label class="control-label" for="refSulit">2. Apa materi yang masih terasa sulit atau membingungkan?</label>
+                        <textarea id="refSulit" class="form-control" rows="3" placeholder="Tuliskan bagian yang masih perlu penjelasan lebih lanjut dari guru..."></textarea>
+                    </div>
+                    <div class="control-group">
+                        <label class="control-label" for="refManfaat">3. Apa manfaat materi Permintaan dan Penawaran dalam kehidupan sehari-harimu di Maluku?</label>
+                        <textarea id="refManfaat" class="form-control" rows="3" placeholder="Contoh: mengetahui mengapa harga ikan naik saat cuaca buruk..."></textarea>
+                    </div>
+                    <button class="btn btn-primary" onclick="saveReflection()">💾 Simpan Refleksi</button>
+                </div>
+
+                <div class="page-footer-nav">
+                    <button class="btn btn-outline" onclick="navigateTo('page-evaluasi')">← Evaluasi</button>
+                    <button class="btn btn-primary" onclick="navigateTo('page-profil')">Lanjut ke Profil Pengembang ➔</button>
+                </div>
+            </section>
+
+            <!-- =================================================================
+                 10. PROFIL PENGEMBANG
+                 ================================================================= -->
+            <section id="page-profil" class="section-page">
+                <div class="page-header">
+                    <div>
+                        <h2 class="page-title">👩‍🏫 Profil Pengembang</h2>
+                        <p class="page-subtitle">Identitas guru pengampu dan satuan pendidikan.</p>
+                    </div>
+                </div>
+
+                <div class="card card-highlight" style="max-width:720px; margin:0 auto; text-align:center; padding:36px 28px;">
+                    <div style="width:110px; height:110px; border-radius:50%; background:linear-gradient(135deg, var(--primary-light), var(--primary-dark)); color:#fff; display:flex; align-items:center; justify-content:center; font-size:3rem; margin:0 auto 18px; border:5px solid #e0f2fe; box-shadow:var(--shadow-md);">
+                        👩‍🏫
+                    </div>
+                    <span class="badge badge-amber" style="margin-bottom:10px;">Guru Mata Pelajaran Ekonomi</span>
+                    <h2 style="color:var(--primary-dark); font-size:1.8rem; margin-bottom:6px;">Emy Lahamusina, SE</h2>
+                    <p style="font-size:1.05rem; color:var(--primary); font-weight:600; margin-bottom:20px;">SMA Negeri 29 Maluku Tengah</p>
+
+                    <div class="grid-2" style="text-align:left; background:#f8fafc; padding:18px; border-radius:var(--radius-md); border:1px solid #e2e8f0;">
+                        <div>
+                            <small style="color:var(--text-muted);">Mata Pelajaran</small>
+                            <div style="font-weight:700;">Ekonomi</div>
+                        </div>
+                        <div>
+                            <small style="color:var(--text-muted);">Fase / Kelas</small>
+                            <div style="font-weight:700;">Fase E / Kelas X SMA</div>
+                        </div>
+                        <div>
+                            <small style="color:var(--text-muted);">Materi Pokok</small>
+                            <div style="font-weight:700;">Permintaan dan Penawaran</div>
+                        </div>
+                        <div>
+                            <small style="color:var(--text-muted);">Bentuk Media</small>
+                            <div style="font-weight:700;">WEB / HTML5 Interaktif Offline</div>
+                        </div>
+                    </div>
+
+                    <p style="margin-top:20px; font-size:0.9rem; color:var(--text-muted);">
+                        Dikembangkan untuk mendukung pembelajaran Ekonomi yang aktif, kontekstual, dan dekat dengan kehidupan peserta didik di Maluku Tengah.
+                    </p>
+                </div>
+
+                <div class="page-footer-nav">
+                    <button class="btn btn-outline" onclick="navigateTo('page-refleksi')">← Refleksi</button>
+                    <button class="btn btn-accent" onclick="navigateTo('page-pembuka')">Kembali ke Halaman Pembuka 🏠</button>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast">Pesan tersimpan!</div>
+
+    <script>
+        /* ==========================================================================
+           STATE & LOCAL STORAGE (Progres Belajar, Nilai, & Refleksi)
+           ========================================================================== */
+        const STORAGE_KEY = 'mpi_ekonomi_sman29_malteng_v1';
+        let appState = {
+            visitedPages: ['page-pembuka'],
+            lastScore: null,
+            studentName: '',
+            reflection: { paham: '', sulit: '', manfaat: '' }
+        };
+
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    appState = { ...appState, ...parsed };
+                }
+            } catch (e) {
+                console.warn('localStorage tidak tersedia:', e);
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (e) {
+                console.warn('Gagal menyimpan state:', e);
+            }
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2800);
+        }
+
+        function updateProgressUI() {
+            const totalPages = 10;
+            const visitedCount = appState.visitedPages.length;
+            const pct = Math.min(100, Math.round((visitedCount / totalPages) * 100));
+
+            document.getElementById('progressPercent').textContent = pct + '%';
+            document.getElementById('progressBarFill').style.width = pct + '%';
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                const target = btn.getAttribute('data-target');
+                if (appState.visitedPages.includes(target)) {
+                    btn.classList.add('visited');
+                } else {
+                    btn.classList.remove('visited');
+                }
+            });
+
+            const scoreText = appState.lastScore !== null ? appState.lastScore + ' / 100' : 'belum ada';
+            document.getElementById('welcomeStats').textContent =
+                `Kamu sudah mengunjungi ${visitedCount} dari ${totalPages} menu (${pct}%). Nilai evaluasi terakhir: ${scoreText}.`;
+        }
+
+        function resetProgress() {
+            appState = {
+                visitedPages: ['page-pembuka'],
+                lastScore: null,
+                studentName: '',
+                reflection: { paham: '', sulit: '', manfaat: '' }
+            };
+            saveState();
+            updateProgressUI();
+            document.getElementById('refPaham').value = '';
+            document.getElementById('refSulit').value = '';
+            document.getElementById('refManfaat').value = '';
+            showToast('Progres belajar berhasil direset.');
+        }
+
+        /* ==========================================================================
+           NAVIGASI ANTAR HALAMAN & MOBILE SIDEBAR
+           ========================================================================== */
+        function navigateTo(pageId) {
+            document.querySelectorAll('.section-page').forEach(sec => sec.classList.remove('active'));
+            const targetSec = document.getElementById(pageId);
+            if (targetSec) targetSec.classList.add('active');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.getAttribute('data-target') === pageId);
+            });
+
+            if (!appState.visitedPages.includes(pageId)) {
+                appState.visitedPages.push(pageId);
+                saveState();
+            }
+            updateProgressUI();
+
+            // Tutup sidebar di mobile
+            document.getElementById('sidebar').classList.remove('open');
+            document.getElementById('sidebarOverlay').classList.remove('open');
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            // Gambar ulang grafik jika membuka halaman simulasi
+            if (pageId === 'page-simulasi') {
+                setTimeout(drawMarketChart, 60);
+            }
+        }
+
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+            btn.addEventListener('click', () => navigateTo(btn.getAttribute('data-target')));
+        });
+
+        document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+            document.getElementById('sidebar').classList.add('open');
+            document.getElementById('sidebarOverlay').classList.add('open');
+        });
+
+        document.getElementById('sidebarOverlay').addEventListener('click', () => {
+            document.getElementById('sidebar').classList.remove('open');
+            document.getElementById('sidebarOverlay').classList.remove('open');
+        });
+
+        /* ==========================================================================
+           TABS MATERI PEMBELAJARAN
+           ========================================================================== */
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const tabId = btn.getAttribute('data-tab');
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                btn.classList.add('active');
+                document.getElementById(tabId).classList.add('active');
+            });
+        });
+
+        /* ==========================================================================
+           SIMULASI INTERAKTIF GRAFIK CANVAS (100% OFFLINE)
+           ========================================================================== */
+        const commodityMeta = {
+            ikan: { name: 'Ikan Segar', unit: 'Kg', label: 'Grafik Pasar Ikan Segar (Maluku)' },
+            cengkih: { name: 'Cengkih Kering', unit: 'Kg', label: 'Grafik Pasar Cengkih (Maluku Tengah)' },
+            pala: { name: 'Biji Pala', unit: 'Kg', label: 'Grafik Pasar Biji Pala (Maluku)' },
+            sagu: { name: 'Hasil Kebun / Sagu', unit: 'Ikat', label: 'Grafik Pasar Hasil Kebun / Sagu' }
+        };
+
+        function drawMarketChart() {
+            const canvas = document.getElementById('marketCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+
+            // Responsif DPI
+            const dpr = window.devicePixelRatio || 1;
+            const rect = canvas.getBoundingClientRect();
+            const width = rect.width || 560;
+            const height = 360;
+            canvas.width = width * dpr;
+            canvas.height = height * dpr;
+            ctx.scale(dpr, dpr);
+
+            const comm = commodityMeta[document.getElementById('simCommodity').value];
+            const shiftD = parseInt(document.getElementById('sliderShiftD').value, 10);
+            const shiftS = parseInt(document.getElementById('sliderShiftS').value, 10);
+            const testP = parseInt(document.getElementById('sliderTestP').value, 10);
+
+            document.getElementById('simChartTitle').textContent = comm.label;
+            document.getElementById('valShiftD').textContent = shiftD === 0 ? 'Normal (0)' : (shiftD > 0 ? `Naik (+${shiftD})` : `Turun (${shiftD})`);
+            document.getElementById('valShiftS').textContent = shiftS === 0 ? 'Normal (0)' : (shiftS > 0 ? `Naik (+${shiftS})` : `Turun (${shiftS})`);
+            document.getElementById('valTestP').textContent = `Rp ${testP}.000`;
+
+            // Persamaan Dasar:
+            // Qd = (70 + shiftD) - P
+            // Qs = (10 + shiftS) + P
+            // Ekuilibrium: P* = (60 + shiftD - shiftS) / 2 ; Q* = 10 + shiftS + P*
+            const eqP = (60 + shiftD - shiftS) / 2;
+            const eqQ = 10 + shiftS + eqP;
+
+            document.getElementById('simEqBadge').textContent =
+                `Ekuilibrium: P* = Rp${eqP.toFixed(1).replace('.0','')}.000 | Q* = ${eqQ.toFixed(0)} ${comm.unit}`;
+
+            const qdTest = (70 + shiftD) - testP;
+            const qsTest = (10 + shiftS) + testP;
+            let statusText = '';
+            if (Math.abs(qdTest - qsTest) < 0.5) {
+                statusText = `<strong>Analisis:</strong> Pada harga Rp${testP}.000, pasar berada tepat di titik <strong>Keseimbangan (Ekuilibrium)</strong> dengan jumlah ${qdTest.toFixed(0)} ${comm.unit}.`;
+            } else if (qsTest > qdTest) {
+                statusText = `<strong>Analisis:</strong> Pada harga Rp${testP}.000, terjadi <strong>Surplus (Kelebihan Penawaran)</strong> sebesar ${(qsTest - qdTest).toFixed(0)} ${comm.unit} (Qs=${qsTest} > Qd=${qdTest}).`;
+            } else {
+                statusText = `<strong>Analisis:</strong> Pada harga Rp${testP}.000, terjadi <strong>Shortage (Kelebihan Permintaan)</strong> sebesar ${(qdTest - qsTest).toFixed(0)} ${comm.unit} (Qd=${qdTest} > Qs=${qsTest}).`;
+            }
+            document.getElementById('simAnalysisBox').innerHTML = statusText;
+
+            // Clear Canvas
+            ctx.clearRect(0, 0, width, height);
+
+            const padL = 62, padR = 28, padT = 24, padB = 46;
+            const plotW = width - padL - padR;
+            const plotH = height - padT - padB;
+            const maxP = 60, maxQ = 80;
+
+            const toX = q => padL + (q / maxQ) * plotW;
+            const toY = p => padT + plotH - (p / maxP) * plotH;
+
+            // Grid lines
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.lineWidth = 1;
+            ctx.font = '11px sans-serif';
+            ctx.fillStyle = '#64748b';
+            for (let p = 0; p <= maxP; p += 10) {
+                const y = toY(p);
+                ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(width - padR, y); ctx.stroke();
+                ctx.textAlign = 'right';
+                ctx.fillText(p === 0 ? '0' : `${p}rb`, padL - 8, y + 4);
+            }
+            for (let q = 0; q <= maxQ; q += 10) {
+                const x = toX(q);
+                ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, height - padB); ctx.stroke();
+                ctx.textAlign = 'center';
+                ctx.fillText(q, x, height - padB + 18);
+            }
+
+            // Axes
+            ctx.strokeStyle = '#03396c';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(padL, padT);
+            ctx.lineTo(padL, height - padB);
+            ctx.lineTo(width - padR, height - padB);
+            ctx.stroke();
+
+            // Axis labels
+            ctx.fillStyle = '#03396c';
+            ctx.font = 'bold 12px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(`Jumlah Barang (Q) dalam ${comm.unit}`, padL + plotW / 2, height - 10);
+            ctx.save();
+            ctx.translate(18, padT + plotH / 2);
+            ctx.rotate(-Math.PI / 2);
+            ctx.fillText('Harga (P) dalam Rp Ribu', 0, 0);
+            ctx.restore();
+
+            // Kurva D (Permintaan)
+            ctx.strokeStyle = '#ef4444';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            const dStartQ = Math.max(0, (70 + shiftD) - maxP);
+            const dStartP = (70 + shiftD) - dStartQ;
+            const dEndQ = Math.min(maxQ, 70 + shiftD);
+            const dEndP = (70 + shiftD) - dEndQ;
+            ctx.moveTo(toX(dStartQ), toY(dStartP));
+            ctx.lineTo(toX(dEndQ), toY(dEndP));
+            ctx.stroke();
+            ctx.fillStyle = '#ef4444';
+            ctx.font = 'bold 13px sans-serif';
+            ctx.fillText('D', toX(dEndQ) - 10, toY(dEndP) - 8);
+
+            // Kurva S (Penawaran)
+            ctx.strokeStyle = '#10b981';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            const sStartP = Math.max(0, -(10 + shiftS));
+            const sStartQ = (10 + shiftS) + sStartP;
+            const sEndP = Math.min(maxP, maxQ - (10 + shiftS));
+            const sEndQ = (10 + shiftS) + sEndP;
+            ctx.moveTo(toX(sStartQ), toY(sStartP));
+            ctx.lineTo(toX(sEndQ), toY(sEndP));
+            ctx.stroke();
+            ctx.fillStyle = '#10b981';
+            ctx.fillText('S', toX(sEndQ) - 12, toY(sEndP) + 16);
+
+            // Garis Uji Harga Pasar (Dashed Biru)
+            ctx.setLineDash([5, 5]);
+            ctx.strokeStyle = '#005b96';
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.moveTo(padL, toY(testP));
+            ctx.lineTo(width - padR, toY(testP));
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Titik Ekuilibrium E
+            ctx.setLineDash([4, 4]);
+            ctx.strokeStyle = '#d97706';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(padL, toY(eqP));
+            ctx.lineTo(toX(eqQ), toY(eqP));
+            ctx.lineTo(toX(eqQ), height - padB);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.fillStyle = '#f59e0b';
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.arc(toX(eqQ), toY(eqP), 7, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#92400e';
+            ctx.font = 'bold 12px sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText(`E (${eqQ.toFixed(0)}, ${eqP.toFixed(0)}rb)`, toX(eqQ) + 10, toY(eqP) - 6);
+        }
+
+        ['simCommodity', 'sliderShiftD', 'sliderShiftS', 'sliderTestP'].forEach(id => {
+            document.getElementById(id).addEventListener('input', drawMarketChart);
+        });
+
+        document.getElementById('btnResetSim').addEventListener('click', () => {
+            document.getElementById('sliderShiftD').value = 0;
+            document.getElementById('sliderShiftS').value = 0;
+            document.getElementById('sliderTestP').value = 30;
+            drawMarketChart();
+            showToast('Simulasi dikembalikan ke kondisi awal.');
+        });
+
+        window.addEventListener('resize', () => {
+            if (document.getElementById('page-simulasi').classList.contains('active')) {
+                drawMarketChart();
+            }
+        });
+
+        /* ==========================================================================
+           VIDEO LOKAL OFFLINE
+           ========================================================================== */
+        document.getElementById('localVideoInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const player = document.getElementById('localVideoPlayer');
+            player.src = URL.createObjectURL(file);
+            player.style.display = 'block';
+            document.getElementById('videoBox').style.display = 'none';
+            showToast('Video lokal siap diputar!');
+        });
+
+        /* ==========================================================================
+           LATIHAN SOAL INTERAKTIF
+           ========================================================================== */
+        function checkLatihanPG(btn, isCorrect) {
+            document.querySelectorAll('#latPgOptions .quiz-option').forEach(b => {
+                b.classList.remove('correct', 'wrong');
+                b.disabled = true;
+            });
+            const fb = document.getElementById('latPgFeedback');
+            if (isCorrect) {
+                btn.classList.add('correct');
+                fb.className = 'feedback-box show ok';
+                fb.innerHTML = '✅ <strong>Benar!</strong> Saat pasokan ikan segar berkurang akibat cuaca buruk, kurva penawaran bergeser ke kiri.';
+            } else {
+                btn.classList.add('wrong');
+                fb.className = 'feedback-box show err';
+                fb.innerHTML = '❌ <strong>Kurang tepat.</strong> Penurunan jumlah barang yang ditawarkan oleh produsen menyebabkan kurva penawaran bergeser ke kiri.';
+            }
+        }
+
+        function checkTF(num, userAnswer) {
+            const fb = document.getElementById('tfFeedback' + num);
+            if (num === 1) {
+                if (userAnswer === false) {
+                    fb.className = 'feedback-box show ok';
+                    fb.innerHTML = '✅ <strong>Benar!</strong> Pernyataan tersebut SALAH karena menurut hukum permintaan, jika harga naik maka jumlah yang diminta turun.';
+                } else {
+                    fb.className = 'feedback-box show err';
+                    fb.innerHTML = '❌ <strong>Salah!</strong> Seharusnya jika harga naik, jumlah yang diminta turun (berbanding terbalik).';
+                }
+            } else if (num === 2) {
+                if (userAnswer === true) {
+                    fb.className = 'feedback-box show ok';
+                    fb.innerHTML = '✅ <strong>Benar!</strong> Keseimbangan pasar terjadi tepat saat Qd = Qs.';
+                } else {
+                    fb.className = 'feedback-box show err';
+                    fb.innerHTML = '❌ <strong>Salah!</strong> Keseimbangan pasar memang terjadi ketika Qd = Qs.';
+                }
+            }
+        }
+
+        function checkMatching() {
+            const m1 = document.getElementById('match1').value;
+            const m2 = document.getElementById('match2').value;
+            const m3 = document.getElementById('match3').value;
+            let score = 0;
+            if (m1 === 'a') score++;
+            if (m2 === 'b') score++;
+            if (m3 === 'c') score++;
+
+            const fb = document.getElementById('matchFeedback');
+            if (score === 3) {
+                fb.className = 'feedback-box show ok';
+                fb.innerHTML = '🎉 <strong>Sempurna! (3/3 benar)</strong> Semua konsep sudah kamu pasangkan dengan tepat.';
+            } else {
+                fb.className = 'feedback-box show err';
+                fb.innerHTML = `Kamu benar <strong>${score} dari 3</strong>. Petunjuk: Ceteris paribus = faktor lain tetap, Surplus = kelebihan penawaran, Substitusi = barang pengganti.`;
+            }
+        }
+
+        /* ==========================================================================
+           EVALUASI 20 SOAL PILIHAN GANDA + PEMBAHASAN
+           ========================================================================== */
+        const evalQuestions = [
+            { q: "Keinginan konsumen untuk membeli suatu barang yang disertai dengan kemampuan membayar disebut...", opts: ["Permintaan potensial", "Permintaan efektif", "Penawaran pasar", "Konsumsi tetap"], ans: 1, exp: "Permintaan efektif adalah permintaan yang disertai daya beli/kemampuan membayar." },
+            { q: "Menurut hukum permintaan, jika harga ikan segar turun maka...", opts: ["Jumlah ikan yang diminta naik", "Jumlah ikan yang diminta turun", "Kurva penawaran bergeser ke kiri", "Pendapatan nelayan selalu turun"], ans: 0, exp: "Harga dan jumlah barang yang diminta berbanding terbalik (ceteris paribus)." },
+            { q: "Asumsi bahwa faktor-faktor lain selain harga barang itu sendiri dianggap tetap disebut...", opts: ["Ekuilibrium", "Surplus", "Ceteris paribus", "Substitusi"], ans: 2, exp: "Ceteris paribus berarti faktor lain dianggap tetap/konstan." },
+            { q: "Berikut ini yang BUKAN merupakan faktor yang memengaruhi permintaan adalah...", opts: ["Pendapatan masyarakat", "Selera konsumen", "Jumlah penduduk", "Biaya produksi nelayan"], ans: 3, exp: "Biaya produksi merupakan faktor yang memengaruhi penawaran, bukan permintaan." },
+            { q: "Bentuk kemiringan (slope) kurva permintaan pada umumnya adalah...", opts: ["Dari kiri atas ke kanan bawah (negatif)", "Dari kiri bawah ke kanan atas (positif)", "Mendatar sejajar sumbu Q", "Tegak lurus sejajar sumbu P"], ans: 0, exp: "Kurva permintaan miring negatif dari kiri atas ke kanan bawah." },
+            { q: "Jika harga beras naik, permintaan terhadap sagu di Maluku cenderung meningkat. Hal ini menunjukkan beras dan sagu adalah barang...", opts: ["Komplementer", "Substitusi", "Mewah", "Bebas"], ans: 1, exp: "Barang substitusi adalah barang yang saling menggantikan." },
+            { q: "Sejumlah barang dan jasa yang tersedia dan siap dijual oleh produsen pada berbagai tingkat harga disebut...", opts: ["Permintaan", "Penawaran", "Konsumsi", "Distribusi"], ans: 1, exp: "Penawaran adalah jumlah barang yang siap dijual produsen pada berbagai tingkat harga." },
+            { q: "Menurut hukum penawaran, hubungan antara harga barang dan jumlah barang yang ditawarkan adalah...", opts: ["Berbanding terbalik", "Tidak berhubungan", "Searah / sebanding (positif)", "Selalu tetap"], ans: 2, exp: "Semakin tinggi harga, semakin besar keinginan produsen menawarkan barang." },
+            { q: "Bentuk kemiringan kurva penawaran adalah...", opts: ["Dari kiri bawah ke kanan atas (positif)", "Dari kiri atas ke kanan bawah (negatif)", "Lingkaran tertutup", "Horizontal"], ans: 0, exp: "Kurva penawaran memiliki kemiringan positif." },
+            { q: "Penerapan teknologi mesin pengering cengkih yang lebih modern akan berdampak pada...", opts: ["Penawaran cengkih meningkat (geser kanan)", "Penawaran cengkih menurun (geser kiri)", "Permintaan cengkih hilang", "Kurva penawaran tidak berubah"], ans: 0, exp: "Teknologi modern meningkatkan efisiensi produksi sehingga penawaran bertambah." },
+            { q: "Kenaikan harga BBM melaut bagi nelayan di Maluku Tengah akan memengaruhi penawaran ikan segar karena meningkatkan...", opts: ["Selera pembeli", "Biaya produksi", "Jumlah penduduk", "Subsidi pemerintah"], ans: 1, exp: "BBM merupakan komponen biaya operasional/produksi nelayan." },
+            { q: "Keseimbangan pasar (ekuilibrium) terjadi apabila...", opts: ["Harga sangat tinggi", "Qd > Qs", "Qs > Qd", "Qd = Qs"], ans: 3, exp: "Ekuilibrium terjadi saat jumlah yang diminta sama dengan jumlah yang ditawarkan." },
+            { q: "Jika harga di pasar berada DI ATAS harga keseimbangan, maka kondisi yang terjadi adalah...", opts: ["Kelebihan permintaan (shortage)", "Kelebihan penawaran (surplus)", "Barang langka di pasar", "Harga pasti naik terus"], ans: 1, exp: "Harga tinggi mendorong penjual menawarkan lebih banyak sementara pembeli sedikit (surplus)." },
+            { q: "Pada harga Rp20.000/kg, permintaan ikan sebanyak 50 kg sedangkan penawaran hanya 30 kg. Kondisi pasar tersebut adalah...", opts: ["Keseimbangan", "Surplus 20 kg", "Shortage (kelebihan permintaan) 20 kg", "Surplus 80 kg"], ans: 2, exp: "Qd (50) > Qs (30) berarti terjadi kekurangan pasokan / kelebihan permintaan 20 kg." },
+            { q: "Jika fungsi permintaan Qd = 70 - P dan fungsi penawaran Qs = 10 + P, maka harga keseimbangan (P*) adalah...", opts: ["Rp 20", "Rp 30", "Rp 40", "Rp 50"], ans: 1, exp: "70 - P = 10 + P => 60 = 2P => P* = 30." },
+            { q: "Dari soal nomor 15 (Qd = 70 - P dan Qs = 10 + P), jumlah keseimbangan (Q*) adalah...", opts: ["30 unit", "40 unit", "50 unit", "60 unit"], ans: 1, exp: "Substitusi P = 30 ke Qs = 10 + 30 = 40 unit." },
+            { q: "Menjelang hari raya besar di Maluku, permintaan kebutuhan pokok meningkat tajam. Dampaknya kurva permintaan akan...", opts: ["Bergeser ke kanan", "Bergeser ke kiri", "Tetap di tempat", "Berubah menjadi vertikal"], ans: 0, exp: "Peningkatan permintaan menggeser kurva D ke kanan." },
+            { q: "Saat panen raya pala melimpah di Pulau Banda dan Maluku Tengah sementara permintaan tetap, harga pala cenderung...", opts: ["Naik tajam", "Turun", "Tidak terpengaruh sama sekali", "Menjadi nol"], ans: 1, exp: "Penawaran bertambah (kurva S geser kanan) dengan permintaan tetap menyebabkan harga turun." },
+            { q: "Pemberian subsidi pupuk oleh pemerintah kepada petani lokal akan menyebabkan...", opts: ["Penawaran hasil kebun meningkat", "Permintaan hasil kebun hilang", "Kurva penawaran bergeser ke kiri", "Biaya produksi semakin mahal"], ans: 0, exp: "Subsidi meringankan biaya produksi sehingga mendorong peningkatan penawaran." },
+            { q: "Perhatikan pernyataan: 'Jumlah pembeli di pasar bertambah karena musim liburan.' Faktor ini memengaruhi pergeseran kurva...", opts: ["Penawaran ke kanan", "Permintaan ke kanan", "Penawaran ke kiri", "Permintaan ke kiri"], ans: 1, exp: "Jumlah penduduk/pembeli yang bertambah menggeser kurva permintaan ke kanan." }
+        ];
+
+        function startEvaluation() {
+            const name = document.getElementById('studentNameInput').value.trim();
+            if (!name) {
+                showToast('Silakan masukkan nama lengkap kamu terlebih dahulu.');
+                document.getElementById('studentNameInput').focus();
+                return;
+            }
+            appState.studentName = name;
+            saveState();
+
+            const listEl = document.getElementById('evalQuestionsList');
+            listEl.innerHTML = '';
+            const letters = ['A', 'B', 'C', 'D'];
+
+            evalQuestions.forEach((item, idx) => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                let optsHtml = '';
+                item.opts.forEach((opt, oIdx) => {
+                    optsHtml += `
+                        <label class="quiz-option" style="margin-bottom:8px;">
+                            <input type="radio" name="eq_${idx}" value="${oIdx}" style="margin-right:6px;">
+                            <span class="option-letter">${letters[oIdx]}</span>
+                            <span>${opt}</span>
+                        </label>
+                    `;
+                });
+                card.innerHTML = `<h4 style="margin-bottom:12px; color:var(--primary-dark);">${idx + 1}. ${item.q}</h4>${optsHtml}`;
+                listEl.appendChild(card);
+            });
+
+            document.getElementById('evalIntroCard').style.display = 'none';
+            document.getElementById('evalResultContainer').style.display = 'none';
+            document.getElementById('evalQuizContainer').style.display = 'block';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function submitEvaluation() {
+            let correct = 0;
+            let wrong = 0;
+            let reviewHtml = '';
+            const letters = ['A', 'B', 'C', 'D'];
+
+            evalQuestions.forEach((item, idx) => {
+                const checked = document.querySelector(`input[name="eq_${idx}"]:checked`);
+                const userVal = checked ? parseInt(checked.value, 10) : -1;
+                const isOk = userVal === item.ans;
+                if (isOk) correct++; else wrong++;
+
+                reviewHtml += `
+                    <div style="padding:12px; border-radius:var(--radius-sm); margin-bottom:10px; border-left:4px solid ${isOk ? 'var(--success)' : 'var(--danger)'}; background:${isOk ? '#f0fdf4' : '#fef2f2'};">
+                        <div style="font-weight:700; font-size:0.93rem;">${idx + 1}. ${item.q}</div>
+                        <div style="font-size:0.86rem; margin-top:4px;">
+                            Jawaban kamu: <strong>${userVal >= 0 ? letters[userVal] : 'Belum dijawab'}</strong> |
+                            Kunci: <strong>${letters[item.ans]} (${item.opts[item.ans]})</strong>
+                        </div>
+                        <div style="font-size:0.84rem; color:#475569; margin-top:4px;"><em>Pembahasan: ${item.exp}</em></div>
+                    </div>
+                `;
+            });
+
+            const score = Math.round((correct / evalQuestions.length) * 100);
+            appState.lastScore = score;
+            saveState();
+            updateProgressUI();
+
+            document.getElementById('evalStudentGreeting').textContent = `Hasil Evaluasi: ${appState.studentName}`;
+            document.getElementById('evalScoreVal').textContent = score;
+            document.getElementById('evalCorrectCount').textContent = correct;
+            document.getElementById('evalWrongCount').textContent = wrong;
+            document.getElementById('evalReviewList').innerHTML = reviewHtml;
+
+            const pred = document.getElementById('evalPredicate');
+            if (score >= 85) {
+                pred.textContent = '🌟 Sangat Baik! Kamu menguasai materi Permintaan & Penawaran dengan hebat.';
+                pred.style.color = 'var(--success)';
+            } else if (score >= 70) {
+                pred.textContent = '👍 Baik! Sudah tuntas, tetap pelajari kembali bagian yang masih keliru.';
+                pred.style.color = 'var(--primary)';
+            } else {
+                pred.textContent = '💪 Tetap Semangat! Pelajari kembali materi dan simulasi, lalu coba lagi.';
+                pred.style.color = 'var(--accent-hover)';
+            }
+
+            document.getElementById('evalQuizContainer').style.display = 'none';
+            document.getElementById('evalResultContainer').style.display = 'block';
+            drawCertificate(appState.studentName, score);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        /* ==========================================================================
+           GENERATOR SERTIFIKAT DIGITAL OFFLINE (HTML5 CANVAS)
+           ========================================================================== */
+        function drawCertificate(studentName, score) {
+            const canvas = document.getElementById('certificateCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width;
+            const h = canvas.height;
+
+            // Latar belakang putih krem elegan
+            ctx.fillStyle = '#fffdf7';
+            ctx.fillRect(0, 0, w, h);
+
+            // Bingkai luar Biru Laut Maluku
+            ctx.strokeStyle = '#03396c';
+            ctx.lineWidth = 18;
+            ctx.strokeRect(18, 18, w - 36, h - 36);
+
+            // Bingkai dalam Emas/Cengkih
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = 4;
+            ctx.strokeRect(36, 36, w - 72, h - 72);
+
+            // Ornamen sudut biru muda
+            ctx.fillStyle = '#005b96';
+            ctx.beginPath();
+            ctx.moveTo(27, 27); ctx.lineTo(130, 27); ctx.lineTo(27, 130); ctx.closePath();
+            ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(w - 27, 27); ctx.lineTo(w - 130, 27); ctx.lineTo(w - 27, 130); ctx.closePath();
+            ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(27, h - 27); ctx.lineTo(130, h - 27); ctx.lineTo(27, h - 130); ctx.closePath();
+            ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(w - 27, h - 27); ctx.lineTo(w - 130, h - 27); ctx.lineTo(w - 27, h - 130); ctx.closePath();
+            ctx.fill();
+
+            // Header Sekolah
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#005b96';
+            ctx.font = 'bold 20px sans-serif';
+            ctx.fillText('SMA NEGERI 29 MALUKU TENGAH', w / 2, 105);
+
+            // Judul Sertifikat
+            ctx.fillStyle = '#03396c';
+            ctx.font = 'bold 46px Georgia, serif';
+            ctx.fillText('SERTIFIKAT', w / 2, 170);
+
+            ctx.fillStyle = '#d97706';
+            ctx.font = 'bold 18px sans-serif';
+            ctx.fillText('PENGHARGAAN PENYELESAIAN BELAJAR', w / 2, 202);
+
+            // Garis pemisah emas
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(220, 218);
+            ctx.lineTo(w - 220, 218);
+            ctx.stroke();
+
+            // Teks penerima
+            ctx.fillStyle = '#475569';
+            ctx.font = '18px sans-serif';
+            ctx.fillText('Diberikan kepada:', w / 2, 260);
+
+            // Nama Siswa
+            ctx.fillStyle = '#03396c';
+            ctx.font = 'bold 38px Georgia, serif';
+            ctx.fillText(studentName || 'Peserta Didik', w / 2, 312);
+
+            // Garis bawah nama
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(180, 326);
+            ctx.lineTo(w - 180, 326);
+            ctx.stroke();
+
+            // Keterangan Materi & Nilai
+            const predikat = score >= 85 ? 'Sangat Baik' : (score >= 70 ? 'Baik' : 'Cukup');
+            ctx.fillStyle = '#334155';
+            ctx.font = '17px sans-serif';
+            ctx.fillText('Telah menyelesaikan Evaluasi Media Pembelajaran Interaktif (MPI) Ekonomi', w / 2, 368);
+            ctx.font = 'bold 19px sans-serif';
+            ctx.fillStyle = '#005b96';
+            ctx.fillText('Materi: Permintaan dan Penawaran (Kelas X / Fase E)', w / 2, 398);
+
+            // Badge Nilai Akhir
+            ctx.fillStyle = '#e0f2fe';
+            ctx.strokeStyle = '#005b96';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(w / 2 - 140, 420, 280, 48, 24);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#03396c';
+            ctx.font = 'bold 20px sans-serif';
+            ctx.fillText(`Nilai: ${score} / 100 (${predikat})`, w / 2, 451);
+
+            // Tanggal & Tanda Tangan
+            const today = new Date();
+            const bulan = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+            const tglStr = `Maluku Tengah, ${today.getDate()} ${bulan[today.getMonth()]} ${today.getFullYear()}`;
+
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#475569';
+            ctx.font = '15px sans-serif';
+            ctx.fillText(tglStr, w - 220, 505);
+            ctx.fillText('Guru Mata Pelajaran Ekonomi,', w - 220, 526);
+
+            ctx.fillStyle = '#03396c';
+            ctx.font = 'bold 18px sans-serif';
+            ctx.fillText('Emy Lahamusina, SE', w - 220, 582);
+
+            ctx.strokeStyle = '#03396c';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(w - 315, 588);
+            ctx.lineTo(w - 125, 588);
+            ctx.stroke();
+
+            // Stempel/Lencana kecil di kiri bawah
+            ctx.textAlign = 'left';
+            ctx.fillStyle = '#64748b';
+            ctx.font = 'italic 13px sans-serif';
+            ctx.fillText('MPI Offline • Ekonomi Fase E', 70, 575);
+        }
+
+        function downloadCertificate() {
+            const canvas = document.getElementById('certificateCanvas');
+            if (!canvas) return;
+            const link = document.createElement('a');
+            const safeName = (appState.studentName || 'Siswa').replace(/[^a-zA-Z0-9]/g, '_');
+            link.download = `Sertifikat_Ekonomi_${safeName}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            showToast('Sertifikat berhasil diunduh!');
+        }
+
+        function retakeEvaluation() {
+            document.getElementById('evalResultContainer').style.display = 'none';
+            document.getElementById('evalIntroCard').style.display = 'block';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        /* ==========================================================================
+           REFLEKSI PEMBELAJARAN
+           ========================================================================== */
+        function saveReflection() {
+            appState.reflection = {
+                paham: document.getElementById('refPaham').value.trim(),
+                sulit: document.getElementById('refSulit').value.trim(),
+                manfaat: document.getElementById('refManfaat').value.trim()
+            };
+            saveState();
+            showToast('Refleksi berhasil disimpan di perangkat ini!');
+        }
+
+        /* ==========================================================================
+           INISIALISASI SAAT HALAMAN DIMUAT
+           ========================================================================== */
+        window.onload = function() {
+            loadState();
+            updateProgressUI();
+
+            if (appState.studentName) {
+                document.getElementById('studentNameInput').value = appState.studentName;
+            }
+            if (appState.reflection) {
+                document.getElementById('refPaham').value = appState.reflection.paham || '';
+                document.getElementById('refSulit').value = appState.reflection.sulit || '';
+                document.getElementById('refManfaat').value = appState.reflection.manfaat || '';
+            }
+            drawMarketChart();
+        };
+    </script>
+</body>
+</html>
